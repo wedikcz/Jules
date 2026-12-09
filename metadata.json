@@ -1,0 +1,6 @@
+{
+  "name": "Jules × Manus 2.0",
+  "description": "Unified Autonomous Software Engineering, Persistent Cloud Computer, and Multimedia Agent Platform",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
