@@ -1,7 +1,14 @@
 import React from 'react';
 import { Plus, SlidersHorizontal, Terminal } from 'lucide-react';
 
-export type ActiveNavSection = 'workspace' | 'triggers' | 'security' | 'architecture';
+export type ActiveNavSection =
+  | 'workspace'
+  | 'triggers'
+  | 'security'
+  | 'architecture'
+  | 'swarm'
+  | 'memory'
+  | 'webhooks';
 
 interface TopBarProps {
   activeSection: ActiveNavSection;
@@ -14,6 +21,9 @@ interface TopBarProps {
 const NAV_ITEMS: Array<{ id: ActiveNavSection; label: string }> = [
   { id: 'workspace', label: 'Workspace' },
   { id: 'triggers', label: 'Triggers & Cron' },
+  { id: 'swarm', label: 'Agent Swarm' },
+  { id: 'memory', label: 'Memory Fabric' },
+  { id: 'webhooks', label: 'Webhooks' },
   { id: 'security', label: 'MCP & Security' },
   { id: 'architecture', label: 'Architecture' },
 ];

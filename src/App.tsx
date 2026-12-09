@@ -11,6 +11,10 @@ import {
   TriggerSource,
 } from './core/contracts';
 import { ArchitectureBlueprintView } from './components/ArchitectureBlueprintView';
+import { AgentSwarmManager } from './components/AgentSwarmManager';
+import { MemoryFabricInspector } from './components/MemoryFabricInspector';
+import { WebhookManager } from './components/WebhookManager';
+import { SovereignHitlModal } from './components/SovereignHitlModal';
 import { AiStudioCodeModal } from './components/AiStudioCodeModal';
 import { AiStudioConfigModal } from './components/AiStudioConfigModal';
 import { LeftControlPanel } from './components/LeftControlPanel';
@@ -73,6 +77,7 @@ export default function App() {
   const [isSendingChat, setIsSendingChat] = useState(false);
   const [isCodeModalOpen, setIsCodeModalOpen] = useState(false);
   const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
+  const [isSovereignHitlOpen, setIsSovereignHitlOpen] = useState(false);
   const [systemInstruction, setSystemInstruction] = useState(
     'You are an autonomous engineering orchestrator operating inside an isolated E2B microVM. Output structured CodeAct execution plans, unified diffs, and verification assertions.'
   );
@@ -464,6 +469,48 @@ export default function App() {
               Create First Task
             </button>
           </div>
+        ) : activeSection === 'swarm' && activeTask ? (
+          <div className="p-4 max-w-[1440px] mx-auto">
+            <AgentSwarmManager
+              activeTask={activeTask}
+              tasks={tasks}
+              onDispatchSwarm={async (cfg) => {
+                await handleIngestTrigger({
+                  source: 'web_workspace',
+                  repository: activeTask.trigger.repository || 'acme-corp/swarm-orchestrator',
+                  branch: activeTask.trigger.branch || 'main',
+                  externalRefId: `SWARM-${Date.now().toString(36)}`,
+                  idempotencyKey: `swarm:${Date.now()}`,
+                  title: `Swarm: ${cfg.topic}`,
+                  prompt: `Dispatching ${cfg.agentCount}-agent swarm using ${cfg.topology} topology for objective: ${cfg.topic}`,
+                  performanceMode: cfg.performanceMode,
+                  computeMode: activeTask.computeMode,
+                });
+              }}
+            />
+          </div>
+        ) : activeSection === 'memory' ? (
+          <div className="p-4 max-w-[1440px] mx-auto">
+            <MemoryFabricInspector />
+          </div>
+        ) : activeSection === 'webhooks' ? (
+          <div className="p-4 max-w-[1440px] mx-auto">
+            <WebhookManager
+              onTriggerTestWebhook={async (whId) => {
+                await handleIngestTrigger({
+                  source: 'webhook_slack',
+                  repository: 'acme-corp/webhook-integration',
+                  branch: 'main',
+                  externalRefId: `WH-${whId}-${Date.now().toString(36)}`,
+                  idempotencyKey: `wh_test:${Date.now()}`,
+                  title: `Webhook Test Run (${whId})`,
+                  prompt: 'Simulated inbound webhook trigger verified via HMAC SHA-256 signature.',
+                  performanceMode: 'standard',
+                  computeMode: 'ephemeral',
+                });
+              }}
+            />
+          </div>
         ) : activeSection === 'triggers' ? (
           <TriggersCronView
             crons={crons}
@@ -508,6 +555,17 @@ export default function App() {
             onChangeMode={(mode) => handleChangeMode(activeTask.id, { performanceMode: mode })}
             systemInstruction={systemInstruction}
             onSaveSystemInstruction={setSystemInstruction}
+          />
+          <SovereignHitlModal
+            open={isSovereignHitlOpen}
+            onClose={() => setIsSovereignHitlOpen(false)}
+            task={activeTask}
+            onAuthorize={async (taskId, note) => {
+              await handleHitlDecision(taskId, 'approved', undefined, note);
+            }}
+            onReject={async (taskId, reason) => {
+              await handleHitlDecision(taskId, 'rejected', undefined, reason);
+            }}
           />
         </>
       )}
